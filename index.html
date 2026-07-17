@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rail — Reservation System</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">RS</div>
+    <div>
+      <h1>Rail Reservation Desk</h1>
+      <p class="tag">Booking · Waiting List · Passenger Records</p>
+    </div>
+  </div>
+  <div class="board" id="statsBoard">
+    <div class="flap"><div class="label">Total Seats</div><div class="value" id="statTotal">10</div></div>
+    <div class="flap"><div class="label">Confirmed</div><div class="value" id="statConfirmed">0</div></div>
+    <div class="flap"><div class="label">Waiting</div><div class="value" id="statWaiting">0</div></div>
+    <div class="flap"><div class="label">Seats Left</div><div class="value" id="statLeft">10</div></div>
+  </div>
+</header>
+
+<div id="msgBar"></div>
+
+<main>
+
+ 
+  <section class="panel">
+    <div class="panel-inner">
+      <h2>Book a Ticket <span class="tagchip">vector + queue</span></h2>
+      <p class="desc">If a seat is free the passenger is pushed into the confirmed <b>vector</b>; otherwise they are enqueued into the waiting-list <b>queue</b> (FIFO).</p>
+      <form class="book-form" id="bookForm">
+        <div>
+          <label for="pName">Passenger Name</label>
+          <input type="text" id="pName" placeholder="e.g. Simran Kaur" required>
+        </div>
+        <div>
+          <label for="pAge">Age</label>
+          <input type="number" id="pAge" min="1" max="120" placeholder="e.g. 28" required>
+        </div>
+        <div>
+          <label for="pGender">Gender</label>
+          <select id="pGender">
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="pTrain">Train</label>
+          <select id="pTrain">
+            <option>12030 — Shatabdi Express</option>
+            <option>12717 — Ranthambore Express</option>
+            <option>14681 — Saryu Yamuna Express</option>
+          </select>
+        </div>
+        <div>
+          <button type="submit" class="btn-primary">Book Ticket</button>
+        </div>
+      </form>
+
+      <div class="stub" id="ticketStub">
+        <div class="stub-row"><span>PNR</span><b id="stubPNR">—</b></div>
+        <div class="stub-row"><span>Passenger</span><b id="stubName">—</b></div>
+        <div class="stub-row"><span>Train</span><b id="stubTrain">—</b></div>
+        <div class="stub-row"><span>Seat / Position</span><b id="stubSeat">—</b></div>
+        <div class="stub-row"><span>Status</span><span class="stub-status" id="stubStatus">—</span></div>
+      </div>
+    </div>
+  </section>
+
+ 
+  <section class="panel">
+    <div class="panel-inner">
+      <h2>Cancel a Ticket <span class="tagchip">map lookup</span></h2>
+      <p class="desc">PNR is looked up in a <b>map (PNR → record)</b> for O(log n) / O(1) access. Cancelling a confirmed seat automatically promotes the passenger at the <b>front of the queue</b>.</p>
+      <form class="book-form" id="cancelForm" style="grid-template-columns: 1fr auto;">
+        <div>
+          <label for="cancelPNR">Enter PNR</label>
+          <input type="text" id="cancelPNR" placeholder="e.g. PNR1001">
+        </div>
+        <div>
+          <button type="submit" class="btn-danger">Cancel Ticket</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  
+  <section class="panel">
+    <div class="panel-inner">
+      <h2>Confirmed Passengers <span class="tagchip">vector · search · sort</span></h2>
+      <p class="desc">Stored as a resizable array (vector). Search runs a linear scan by name/PNR; sort buttons run an in-place comparison sort.</p>
+      <div class="toolbar">
+        <input type="text" id="searchBox" placeholder="Search name or PNR...">
+        <button class="btn-ghost btn-small" onclick="doSearch()">Search</button>
+        <button class="btn-ghost btn-small" onclick="clearSearch()">Clear</button>
+        <div class="spacer"></div>
+        <div class="sort-btns">
+          <button class="btn-amber btn-small" onclick="sortPassengers('name')">Sort by Name</button>
+          <button class="btn-amber btn-small" onclick="sortPassengers('seat')">Sort by Seat</button>
+          <button class="btn-amber btn-small" onclick="sortPassengers('age')">Sort by Age</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>PNR</th><th>Name</th><th>Age</th><th>Gender</th><th>Train</th><th>Seat</th><th></th></tr>
+        </thead>
+        <tbody id="confirmedBody">
+          <tr class="empty-row"><td colspan="7">No confirmed passengers yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  
+  <section class="panel">
+    <div class="panel-inner">
+      <h2>Waiting List <span class="tagchip">queue (FIFO)</span></h2>
+      <p class="desc">New waitlisted passengers join at the back; the front of the line is the next to be confirmed when a seat opens up.</p>
+      <div class="queue-track" id="queueTrack">
+        <div class="flow-note">Queue is empty — no one is waiting.</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+
+
+<script src="script.js"></script>
+</body>
+</html>
